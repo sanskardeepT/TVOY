@@ -5,7 +5,7 @@
 | Workspace files | Inspected the workspace root | No project files were present initially |
 | Local Git checkout | `git init --initial-branch=main`, configured `origin`, then `git status --short --branch` | Initialized on `main`; `origin` points to the requested GitHub repository |
 | GitHub repository | GitHub public API metadata and `git ls-remote --heads` | `sanskardeepT/TVOY` is public, default branch `main`, size 0, no branch refs |
-| GitHub CLI authentication | `gh auth status` | Not logged in; push is blocked until owner authenticates |
+| GitHub authentication | `gh auth status`, followed by direct `git push` | GitHub CLI is not logged in, but push succeeded through the configured Git credential helper |
 | Flutter and Dart | `flutter --version; dart --version` | Command did not return within 150 seconds; stopped without version output |
 | Node and npm | `node --version; npm --version` | Node `v24.19.0`; npm `11.17.0` |
 | Firebase CLI | `firebase --version` | Command not found |
@@ -20,4 +20,4 @@
 | Android debug APK | `flutter build apk --debug` | Failed: Windows Application Control blocked Flutter's `impellerc.exe` shader compiler; no policy bypass attempted |
 | Connected devices | `flutter devices` | Windows, Chrome, and Edge detected; no Android device or emulator |
 | XAPK exclusion | `git check-ignore Letterfly_1.2.xapk` | Archive is ignored by Git and was not opened or modified |
-| CI workflow | Added `.github/workflows/flutter.yml` using `actions/checkout@v6`, `subosito/flutter-action@v2`, and Flutter `3.44.1` | Local file created; remote workflow run not yet verified |
+| CI workflow | Added `.github/workflows/flutter.yml` using `actions/checkout@v6`, `subosito/flutter-action@v2`, and Flutter `3.44.1`; checked run 51506056639 in the public GitHub Actions API | Passed: formatting, analysis, and Android debug APK build |
