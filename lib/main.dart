@@ -135,7 +135,7 @@ class _PrototypeShellState extends State<PrototypeShell> {
     TVOYScreen.letters => Icons.mail_outline,
     TVOYScreen.chat => Icons.chat_bubble_outline,
     TVOYScreen.report => Icons.shield_outlined,
-    TVOYScreen.ember => Icons.local_fire_department_outlined,
+    TVOYScreen.ember => Icons.spa_outlined,
     TVOYScreen.me => Icons.face_outlined,
     TVOYScreen.settings => Icons.tune_rounded,
     TVOYScreen.styleGuide => Icons.palette_outlined,
@@ -155,7 +155,7 @@ class _PrototypeShellState extends State<PrototypeShell> {
               ),
         title: Row(
           children: [
-            const TVOYLogoMark(concept: LogoConcept.mothLantern, size: 30),
+            const TVOYLogoMark(concept: LogoConcept.firefly, size: 30),
             const SizedBox(width: 10),
             Flexible(
               child: Text(

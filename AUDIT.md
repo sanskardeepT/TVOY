@@ -13,8 +13,9 @@
 | Flutter SDK | `flutter.bat --version --machine` with CI mode | Flutter `3.44.1` stable |
 | Firebase CLI | `firebase --version` after global npm install | Firebase CLI `16.0.1` |
 | Public product reference | Opened the public Google Play listing and inspected all six public screenshots | Observed an atmospheric dark woodland palette, warm light accents, a focused primary action, and letter-specific states. These informed broad mood and pacing only; the YouTube channel exposed no walkthrough. |
+| Current Google Play information | Read the public listing and visible reviews on 24 December 2026 | The listing describes anonymous letter chat, harmful-message screening, and reporting. Some visible reviews report login/access problems; these are user reports, not independently verified. No mobile-app source was found in the public GitHub material inspected. |
 | Letterfly GitHub reference | Inspected `sailaway-app/sailaway-app.github.io` README, file tree, `letterfly/index.html`, and `assets/letterfly.css` | This is a static marketing/support site, not the app source. Its page uses 20 independently positioned and timed fireflies, layered forest gradients, and restrained icon breathing; on narrow screens it hides all but ten lights. Its reduced-motion CSS still permits drift, so TVOY's frozen-motion behavior is more complete. The root file listing has no license; no code or assets were reused. |
-| Reference content boundary | Reviewed the supplied build prompt and public listing | XAPK not decompiled or inspected; no Letterfly code, assets, copy, or exact UI reproduced. TVOY uses an original moth-and-lantern mark and painted woodland scene. |
+| Reference content boundary | Reviewed the supplied build prompt, public listing, and website | XAPK not decompiled or inspected; no Letterfly code, assets, copy, or exact UI reproduced. TVOY uses an original firefly mark and atmospheric woodland scene. |
 | Android Flutter scaffold | `flutter create --platforms=android --project-name=tvoy --org=com.example --empty .` | Generated successfully; dependencies resolved |
 | Dart format | `dart format lib`, then `dart format --output=none --set-exit-if-changed lib` | One generated file formatted; subsequent check passed with no changes |
 | Flutter analysis | `flutter analyze` | No issues found |
@@ -22,5 +23,6 @@
 | Connected devices | `flutter devices` | Windows, Chrome, and Edge detected; no Android device or emulator |
 | XAPK exclusion | `git check-ignore Letterfly_1.2.xapk` | Archive is ignored by Git and was not opened or modified |
 | CI workflow | Added `.github/workflows/flutter.yml` using `actions/checkout@v6`, `subosito/flutter-action@v2`, and Flutter `3.44.1`; checked run 51506056639 in the public GitHub Actions API | Passed: formatting, analysis, and Android debug APK build |
-| Phase 1 Flutter validation | `dart format lib test; flutter analyze; flutter test` | Passed: no analyzer issues; all four widget tests passed, including the reduced-motion settling check. |
+| Phase 1 Flutter validation | `dart format lib test; flutter analyze; flutter test` | Passed: no analyzer issues; all seven widget tests passed, including reduced-motion settling, inbox/firefly mapping, age/gender filters, and pool widening. |
+| Design-quality tooling | Reviewed the public Anti-Slop Design guidance for mobile apps and installed it at project scope; installed the Impeccable VS Code extension | Anti-Slop Design `v4.1.0` is in `.agents/skills/anti-slop-design`; Impeccable `4.2.2` is installed. Web-only/Figma-specific suggestions were not added to the Flutter project. |
 | Phase 0 status | Owner-dependent Firebase, billing, and Android device setup | Deferred by owner request; none of these external prerequisites have been completed |

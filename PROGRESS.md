@@ -10,10 +10,12 @@
 - GitHub Actions run 51506056639 passed, including the Android debug APK build on its hosted runner.
 - Added an ignore rule for `.xapk` files; the supplied archive remains local and unmodified.
 - Reviewed all six public Letterfly Play Store screenshots for broad visual and interaction patterns only; no code, assets, or exact screens were copied.
+- Added selectable age and gender preferences, optional sender-pool widening, and one animated, named firefly for each sample unopened letter. These are prototype interactions; matching and inbox data are not backed by a service.
+- Installed the project-scoped Anti-Slop Design skill at `.agents/skills/anti-slop-design` from the reviewed `v4.1.0` tag and installed the Impeccable VS Code extension `4.2.2`. The current VS Code window may need a reload before using the extension.
+- `dart format lib test`, `flutter analyze`, and `flutter test` pass; all seven widget tests pass.
 
 ## Doing
-- Phase 1: original TVOY visual direction and screen prototypes. The home direction now uses a deep woodland palette, an original painted forest scene, the moth-and-lantern mark, and one primary action. Screen approval is pending.
-- Retest after the latest home redesign: `dart format lib test`, `flutter analyze`, and `flutter test` all pass; three widget tests passed.
+- Phase 1: original TVOY visual direction and screen prototypes. The home direction now uses a deep woodland palette, an atmospheric forest scene, a firefly mark, and one primary action. Screen approval is pending.
 
 ## Blocked
 - Firebase projects, billing setup, and Android device testing require owner access.
@@ -26,8 +28,8 @@
 - Group changes into small, coherent commits and push after each few updates/milestones; Git pushes work through the configured credential helper.
 - Do not store passwords, tokens, or private keys in the repository or chat.
 - The GitHub origin is `https://github.com/sanskardeepT/TVOY.git`.
-- Use the public Letterfly listing only as high-level product context; do not decompile its XAPK or copy its code, screens, or assets. Follow TVOY's original moth/lantern art direction.
+- Use public Letterfly materials only as high-level product context; do not decompile its XAPK or copy its code, screens, or assets. Follow TVOY's original firefly art direction.
 - Defer Phase 0 owner-dependent Firebase and device setup; continue with Phase 1 while keeping those prerequisites visible.
 
 ## Next step
-- Review the redesigned Phase 1 preview and refine it from owner feedback. Return to Phase 0 Firebase and device acceptance after the owner-dependent setup is available.
+- Get owner feedback on the latest Phase 1 preview; build real persistence and recipient matching only after the required service and safety decisions are made. Return to Phase 0 Firebase and device acceptance after owner-dependent setup is available.

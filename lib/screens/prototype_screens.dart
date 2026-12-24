@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../models/app_screen.dart';
@@ -6,6 +8,15 @@ import '../widgets/tvoy_components.dart';
 import '../widgets/tvoy_logo.dart';
 
 typedef ScreenNavigation = void Function(TVOYScreen screen);
+
+const _sampleIncomingLetters = [
+  (sender: 'Mira', preview: 'A small kindness stayed with me today.'),
+  (
+    sender: 'DuskReader',
+    preview: 'Do you ever feel more hopeful after a late walk?',
+  ),
+  (sender: 'River', preview: 'The rain made the whole city feel softer.'),
+];
 
 class PrototypeScreen extends StatelessWidget {
   const PrototypeScreen({
@@ -70,7 +81,11 @@ class SplashScreen extends StatelessWidget {
       children: [
         const SizedBox(height: 42),
         const Center(
-          child: TVOYLogoMark(concept: LogoConcept.mothLantern, size: 138),
+          child: TVOYLogoMark(
+            concept: LogoConcept.firefly,
+            size: 138,
+            animated: true,
+          ),
         ),
         const SizedBox(height: 20),
         const Center(child: TVOYWordmark(markSize: 1, fontSize: 33)),
@@ -243,11 +258,12 @@ class ProfileSetupScreen extends StatefulWidget {
 
 class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   String _gender = 'Prefer not to say';
-  String _target = 'Anyone';
+  String _targetAge = 'Any age';
+  String _targetGender = 'Any gender';
   String _mode = 'Friends';
   int _nickname = 0;
 
-  static const _nicknames = ['QuietComet', 'DuskReader', 'SilverMoth'];
+  static const _nicknames = ['QuietComet', 'DuskReader', 'SilverGlow'];
 
   @override
   Widget build(BuildContext context) {
@@ -267,11 +283,24 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
           onSelected: (value) => setState(() => _gender = value),
         ),
         const SizedBox(height: 20),
-        const SectionLabel('Who would you like to meet?'),
+        const SectionLabel('Who can send letters to you?'),
+        const SectionLabel('Age'),
         _ChoiceWrap(
-          choices: const ['Anyone', 'Similar age'],
-          selected: _target,
-          onSelected: (value) => setState(() => _target = value),
+          choices: const ['Similar age', 'Any age'],
+          selected: _targetAge,
+          onSelected: (value) => setState(() => _targetAge = value),
+        ),
+        const SizedBox(height: 14),
+        const SectionLabel('Gender'),
+        _ChoiceWrap(
+          choices: const ['Similar gender', 'Different gender', 'Any gender'],
+          selected: _targetGender,
+          onSelected: (value) => setState(() => _targetGender = value),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'Your verified adult age band and these preferences guide incoming matches.',
+          style: Theme.of(context).textTheme.bodySmall,
         ),
         const SizedBox(height: 20),
         const SectionLabel('Choose a mode'),
@@ -347,7 +376,7 @@ class PracticeScreen extends StatelessWidget {
         const PreviewNotice(),
         const PageHeading(
           eyebrow: 'Clearly automated · practice only',
-          title: 'A note from the Moth.',
+          title: 'A note from the night.',
           subtitle: 'This is a sample exchange to show how a letter can feel.',
         ),
         PaperCard(
@@ -369,7 +398,7 @@ class PracticeScreen extends StatelessWidget {
               const Align(
                 alignment: Alignment.centerRight,
                 child: Text(
-                  '— The Moth · automated practice',
+                  '— A quiet voice · automated practice',
                   style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic),
                 ),
               ),
@@ -407,93 +436,54 @@ class HomeScreen extends StatelessWidget {
       children: [
         const PreviewNotice(),
         const PageHeading(
-          eyebrow: 'Your corner of the night',
-          title: 'The night is yours.',
-          subtitle: 'A little light can travel far.',
+          eyebrow: 'A slower kind of connection',
+          title: 'Write into the quiet.',
+          subtitle: 'Start with one honest thought.',
         ),
-        ForestScene(
-          height: 254,
-          child: Stack(
-            children: [
-              Positioned(
-                top: 16,
-                left: 16,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 11,
-                    vertical: 7,
+        Material(
+          color: Colors.transparent,
+          child: ForestScene(
+            height: 238,
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    '${_sampleIncomingLetters.length} unopened letters',
+                    style: Theme.of(
+                      context,
+                    ).textTheme.titleMedium?.copyWith(color: TVOYColors.paper),
                   ),
-                  decoration: BoxDecoration(
-                    color: TVOYColors.night.withValues(alpha: 0.56),
-                    border: Border.all(
-                      color: TVOYColors.paper.withValues(alpha: 0.15),
-                    ),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: const Text(
-                    'A QUIET PLACE TO BEGIN',
-                    style: TextStyle(
-                      color: TVOYColors.mist,
-                      fontSize: 10,
-                      letterSpacing: 1.1,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-              Positioned.fill(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                      width: 104,
-                      height: 104,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: TVOYColors.gold.withValues(alpha: 0.055),
-                        boxShadow: [
-                          BoxShadow(
-                            color: TVOYColors.gold.withValues(alpha: 0.13),
-                            blurRadius: 36,
-                            spreadRadius: 7,
+                  const SizedBox(height: 18),
+                  Row(
+                    children: [
+                      for (
+                        var index = 0;
+                        index < _sampleIncomingLetters.length;
+                        index++
+                      )
+                        Expanded(
+                          child: _IncomingLetterFirefly(
+                            sender: _sampleIncomingLetters[index].sender,
+                            index: index,
+                            onTap: () => onNavigate(TVOYScreen.letters),
                           ),
-                        ],
-                      ),
-                      child: const Center(
-                        child: TVOYLogoMark(
-                          concept: LogoConcept.mothLantern,
-                          size: 68,
                         ),
-                      ),
-                    ),
-                    const SizedBox(height: 13),
-                    const Text(
-                      'A little light can travel far.',
-                      style: TextStyle(
-                        color: TVOYColors.paper,
-                        fontFamily: 'serif',
-                        fontSize: 19,
-                      ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    'Tap a light to open your letters',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
         const SizedBox(height: 20),
         const Text(
-          'Send a thought into the night.',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: TVOYColors.paper,
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 7),
-        const Text(
-          'It will arrive without your identity attached.',
+          'One moving light for each unopened letter.',
           textAlign: TextAlign.center,
           style: TextStyle(color: TVOYColors.mist, height: 1.45),
         ),
@@ -502,10 +492,16 @@ class HomeScreen extends StatelessWidget {
           onPressed: () => onNavigate(TVOYScreen.write),
           icon: const Icon(Icons.edit_outlined),
           label: const Text('Write a letter'),
+          style: FilledButton.styleFrom(
+            minimumSize: const Size.fromHeight(54),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
         ),
         const SizedBox(height: 10),
-        const Text(
-          'Your letters will appear here when they arrive.',
+        Text(
+          '${_sampleIncomingLetters.length} sample letters · not live',
           textAlign: TextAlign.center,
           style: TextStyle(color: TVOYColors.muted, fontSize: 12),
         ),
@@ -514,14 +510,13 @@ class HomeScreen extends StatelessWidget {
           color: Colors.transparent,
           child: InkWell(
             onTap: () => onNavigate(TVOYScreen.ember),
-            borderRadius: BorderRadius.circular(12),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
               decoration: BoxDecoration(
-                color: TVOYColors.paper.withValues(alpha: 0.045),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: TVOYColors.paper.withValues(alpha: 0.1),
+                border: Border(
+                  top: BorderSide(
+                    color: TVOYColors.paper.withValues(alpha: 0.12),
+                  ),
                 ),
               ),
               child: const Row(
@@ -545,6 +540,84 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
+class _IncomingLetterFirefly extends StatelessWidget {
+  const _IncomingLetterFirefly({
+    required this.sender,
+    required this.index,
+    required this.onTap,
+  });
+
+  final String sender;
+  final int index;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final motion = TVOYMotion.maybeOf(context);
+    final animation = motion?.animation;
+
+    Widget flight(double progress) {
+      final phase = progress * math.pi * 2 + index * 2.1;
+      final offset = motion?.enabled == true
+          ? Offset(math.sin(phase) * 4, math.cos(phase * 0.8) * 6)
+          : Offset.zero;
+      final glow = motion?.enabled == true
+          ? 0.9 + math.sin(phase * 2) * 0.1
+          : 1.0;
+      return Semantics(
+        button: true,
+        label: 'Unopened letter from $sender',
+        onTap: onTap,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(14),
+            child: ExcludeSemantics(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                child: Transform.translate(
+                  offset: offset,
+                  child: Opacity(
+                    opacity: glow,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const TVOYLogoMark(
+                          concept: LogoConcept.firefly,
+                          size: 42,
+                          animated: true,
+                        ),
+                        const SizedBox(height: 7),
+                        Text(
+                          sender,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: TVOYColors.paper,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (animation == null) return flight(0);
+    return AnimatedBuilder(
+      animation: animation,
+      builder: (context, _) =>
+          flight(motion?.enabled == true ? animation.value : 0),
+    );
+  }
+}
+
 class WriteScreen extends StatefulWidget {
   const WriteScreen({required this.onSend, super.key});
 
@@ -557,7 +630,9 @@ class WriteScreen extends StatefulWidget {
 class _WriteScreenState extends State<WriteScreen> {
   final _controller = TextEditingController();
   String _mood = 'Warm';
-  String _ageRange = 'Anyone';
+  String _ageRange = 'Any age';
+  String _genderRange = 'Any gender';
+  bool _broadenIfNoMatch = true;
   bool _easyRead = false;
   bool _showPrompt = true;
 
@@ -672,10 +747,27 @@ class _WriteScreenState extends State<WriteScreen> {
         ),
         const SizedBox(height: 20),
         const SectionLabel('Who should receive it?'),
+        const SectionLabel('Age'),
         _ChoiceWrap(
-          choices: const ['Anyone', 'Similar age'],
+          choices: const ['Similar age', 'Any age'],
           selected: _ageRange,
           onSelected: (value) => setState(() => _ageRange = value),
+        ),
+        const SizedBox(height: 14),
+        const SectionLabel('Gender'),
+        _ChoiceWrap(
+          choices: const ['Similar gender', 'Different gender', 'Any gender'],
+          selected: _genderRange,
+          onSelected: (value) => setState(() => _genderRange = value),
+        ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          value: _broadenIfNoMatch,
+          onChanged: (value) => setState(() => _broadenIfNoMatch = value),
+          title: const Text('Widen the pool if no one fits'),
+          subtitle: const Text(
+            'If no preferred recipient is available, try a wider pool. Their own inbox preferences still apply.',
+          ),
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
@@ -688,7 +780,7 @@ class _WriteScreenState extends State<WriteScreen> {
         FilledButton.icon(
           onPressed: _controller.text.trim().isEmpty ? null : widget.onSend,
           icon: const Icon(Icons.local_activity_outlined),
-          label: const Text('Send lantern'),
+          label: const Text('Send firefly'),
         ),
         const SizedBox(height: 10),
         Text(
@@ -713,7 +805,11 @@ class SendingScreen extends StatelessWidget {
       children: [
         const SizedBox(height: 38),
         const Center(
-          child: TVOYLogoMark(concept: LogoConcept.mothLantern, size: 128),
+          child: TVOYLogoMark(
+            concept: LogoConcept.firefly,
+            size: 128,
+            animated: true,
+          ),
         ),
         const SizedBox(height: 30),
         const PageHeading(
@@ -753,12 +849,16 @@ class ArrivalScreen extends StatelessWidget {
       children: [
         const PreviewNotice(),
         const Center(
-          child: TVOYLogoMark(concept: LogoConcept.mothLantern, size: 105),
+          child: TVOYLogoMark(
+            concept: LogoConcept.firefly,
+            size: 105,
+            animated: true,
+          ),
         ),
         const SizedBox(height: 20),
         const PageHeading(
           eyebrow: 'Sample interaction · not a live letter',
-          title: 'A lantern arrived.',
+          title: 'A firefly arrived.',
           subtitle:
               'In the real app, you would choose when to open an arriving letter.',
         ),
@@ -823,56 +923,53 @@ class LettersScreen extends StatelessWidget {
         const PageHeading(
           eyebrow: 'Your private space',
           title: 'Letters.',
-          subtitle:
-              'Threads fade after 7 days unless you both choose to keep them.',
+          subtitle: 'Sample inbox · not live people or messages.',
         ),
-        GlassCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+        for (final letter in _sampleIncomingLetters)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: GlassCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(
-                    Icons.mark_email_unread_outlined,
-                    color: TVOYColors.gold,
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.mark_email_unread_outlined,
+                        color: TVOYColors.gold,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          letter.sender,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                      Text(
+                        'UNOPENED',
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: TVOYColors.gold,
+                          letterSpacing: 0.8,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 10),
-                  const Expanded(
-                    child: Text(
-                      'Sample thread · not a real person',
-                      style: TextStyle(fontWeight: FontWeight.w700),
-                    ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Sample sender · not a real person',
+                    style: Theme.of(context).textTheme.bodySmall,
                   ),
-                  Text('6 days', style: Theme.of(context).textTheme.bodySmall),
+                  const SizedBox(height: 13),
+                  Text(letter.preview),
+                  const SizedBox(height: 16),
+                  OutlinedButton(
+                    onPressed: () => onNavigate(TVOYScreen.chat),
+                    child: const Text('Open preview'),
+                  ),
                 ],
               ),
-              const SizedBox(height: 13),
-              const Text(
-                'A quiet note about rain, late trains, and finding a little hope.',
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => onNavigate(TVOYScreen.chat),
-                      child: const Text('Open preview'),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  IconButton(
-                    tooltip: 'Keep preview thread',
-                    onPressed: () {},
-                    icon: const Icon(
-                      Icons.bookmark_border,
-                      color: TVOYColors.gold,
-                    ),
-                  ),
-                ],
-              ),
-            ],
+            ),
           ),
-        ),
         const SizedBox(height: 14),
         const GlassCard(
           child: IconCaption(
@@ -1325,7 +1422,7 @@ class MeScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 20),
-        const SectionLabel('Streak lantern · design preview'),
+        const SectionLabel('Firefly streak · design preview'),
         const GlassCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1542,25 +1639,25 @@ class StyleGuideScreen extends StatefulWidget {
 }
 
 class _StyleGuideScreenState extends State<StyleGuideScreen> {
-  LogoConcept _selected = LogoConcept.mothLantern;
+  LogoConcept _selected = LogoConcept.firefly;
 
   @override
   Widget build(BuildContext context) {
     const concepts = [
       (
-        LogoConcept.mothLantern,
-        'Moth Lantern',
-        'A small lantern with a moth-shaped flame.',
+        LogoConcept.firefly,
+        'Firefly',
+        'A luminous insect mark, kept quiet and unmascot-like.',
       ),
       (
         LogoConcept.nightSeal,
         'Night Seal',
-        'A keepsake mark for paper and wax.',
+        'A keepsake seal with the firefly at its center.',
       ),
       (
-        LogoConcept.orbitingMoth,
-        'Orbiting Moth',
-        'A quiet moth moving through a night sky.',
+        LogoConcept.orbitingFirefly,
+        'Orbiting Firefly',
+        'A small light traveling through a spare night-sky orbit.',
       ),
     ];
 
@@ -1568,10 +1665,10 @@ class _StyleGuideScreenState extends State<StyleGuideScreen> {
       children: [
         const PreviewNotice(),
         const PageHeading(
-          eyebrow: 'Three original directions',
-          title: 'A mark for the night.',
+          eyebrow: 'One mark, three compositions',
+          title: 'A light in motion.',
           subtitle:
-              'Each option is drawn in TVOY’s own visual language. The final choice is yours.',
+              'A firefly, drawn without a face or mascot styling, anchors TVOY’s visual language.',
         ),
         ...concepts.map(
           (item) => Padding(
@@ -1611,7 +1708,7 @@ class _StyleGuideScreenState extends State<StyleGuideScreen> {
         ),
         const GlassCard(
           child: Text(
-            'App icon concept · lantern mark on deep violet · designed to read at small sizes.',
+            'App icon direction · a single luminous firefly against a deep forest night.',
           ),
         ),
       ],

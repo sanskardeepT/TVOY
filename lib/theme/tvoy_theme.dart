@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
 
 abstract final class TVOYColors {
-  static const night = Color(0xFF101711);
-  static const pine = Color(0xFF1B2A20);
-  static const moss = Color(0xFF263A2C);
-  static const gold = Color(0xFFE3E96A);
-  static const sand = Color(0xFFD8C6A5);
-  static const paper = Color(0xFFF4F0E3);
-  static const ink = Color(0xFF1B241D);
-  static const mist = Color(0xFFD1D7C8);
-  static const calm = Color(0xFF9AAC8F);
-  static const deep = Color(0xFFC0C99A);
-  static const ember = Color(0xFFB66C52);
-  static const wine = Color(0xFF49352D);
-  static const muted = Color(0xFFA5AE9C);
+  static const night = Color(0xFF08110C);
+  static const pine = Color(0xFF112018);
+  static const moss = Color(0xFF1D3024);
+  static const gold = Color(0xFFDDE5A0);
+  static const sand = Color(0xFFD3C3A5);
+  static const paper = Color(0xFFF1EBDD);
+  static const ink = Color(0xFF19231C);
+  static const mist = Color(0xFFCAD4C7);
+  static const calm = Color(0xFF92A690);
+  static const deep = Color(0xFFB7C68E);
+  static const ember = Color(0xFFA95E48);
+  static const wine = Color(0xFF40312D);
+  static const muted = Color(0xFF96A198);
 }
 
 ThemeData buildTVOYTheme() {
