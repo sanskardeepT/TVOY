@@ -14,3 +14,10 @@
 | Firebase CLI | `firebase --version` after global npm install | Firebase CLI `16.0.1` |
 | Public product reference | Opened the public Google Play listing and YouTube channel | Listing describes anonymous letters to strangers, friendship/romance, harmful-message screening, and reporting. The channel page exposed no walkthrough; no in-app flow inferred. |
 | Reference content boundary | Reviewed the supplied build prompt and public listing | XAPK not decompiled or inspected; no Letterfly code, assets, or exact UI reproduced. TVOY follows its own supplied moth/lantern visual direction. |
+| Android Flutter scaffold | `flutter create --platforms=android --project-name=tvoy --org=com.example --empty .` | Generated successfully; dependencies resolved |
+| Dart format | `dart format lib`, then `dart format --output=none --set-exit-if-changed lib` | One generated file formatted; subsequent check passed with no changes |
+| Flutter analysis | `flutter analyze` | No issues found |
+| Android debug APK | `flutter build apk --debug` | Failed: Windows Application Control blocked Flutter's `impellerc.exe` shader compiler; no policy bypass attempted |
+| Connected devices | `flutter devices` | Windows, Chrome, and Edge detected; no Android device or emulator |
+| XAPK exclusion | `git check-ignore Letterfly_1.2.xapk` | Archive is ignored by Git and was not opened or modified |
+| CI workflow | Added `.github/workflows/flutter.yml` using `actions/checkout@v6`, `subosito/flutter-action@v2`, and Flutter `3.44.1` | Local file created; remote workflow run not yet verified |
