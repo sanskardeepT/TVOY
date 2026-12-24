@@ -32,13 +32,16 @@ class PrototypeShell extends StatefulWidget {
 }
 
 class _PrototypeShellState extends State<PrototypeShell> {
-  TVOYScreen _screen = TVOYScreen.home;
-  PreviewMode _previewMode = PreviewMode.sample;
-  final List<TVOYScreen> _history = [TVOYScreen.home];
+  static const _dailySendLimit = 5;
+
+  TVOYScreen _screen = TVOYScreen.splash;
+  int _freeLettersUsed = 0;
+  int _bonusLetters = 0;
+  String _handle = 'Fernlight';
+  final List<TVOYScreen> _history = [TVOYScreen.splash];
 
   void _navigate(TVOYScreen screen) {
     setState(() {
-      _previewMode = PreviewMode.sample;
       if (screen.isRoot) {
         _history
           ..clear()
@@ -55,175 +58,83 @@ class _PrototypeShellState extends State<PrototypeShell> {
       setState(() {
         _history.removeLast();
         _screen = _history.last;
-        _previewMode = PreviewMode.sample;
       });
     } else {
       _navigate(TVOYScreen.home);
     }
   }
 
-  void _openScreenMenu() {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: TVOYColors.pine,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (context) => SafeArea(
-        child: SizedBox(
-          height: MediaQuery.sizeOf(context).height * 0.72,
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
-                child: Row(
-                  children: [
-                    const Expanded(
-                      child: Text(
-                        'Prototype screens',
-                        style: TextStyle(fontFamily: 'serif', fontSize: 22),
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: () => Navigator.pop(context),
-                      icon: const Icon(Icons.close),
-                    ),
-                  ],
-                ),
-              ),
-              const Divider(height: 1),
-              Expanded(
-                child: ListView.builder(
-                  itemCount: TVOYScreen.values.length,
-                  itemBuilder: (context, index) {
-                    final screen = TVOYScreen.values[index];
-                    return ListTile(
-                      leading: Icon(
-                        _screenIcon(screen),
-                        color: TVOYColors.gold,
-                      ),
-                      title: Text(screen.title),
-                      trailing: _screen == screen
-                          ? const Icon(Icons.check, color: TVOYColors.gold)
-                          : null,
-                      onTap: () {
-                        Navigator.pop(context);
-                        _navigate(screen);
-                      },
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
+  void _sendLetter() {
+    if (_freeLettersUsed == _dailySendLimit && _bonusLetters == 0) return;
+
+    if (_freeLettersUsed < _dailySendLimit) {
+      _freeLettersUsed++;
+    } else {
+      _bonusLetters--;
+    }
+    _navigate(TVOYScreen.sending);
   }
 
-  IconData _screenIcon(TVOYScreen screen) => switch (screen) {
-    TVOYScreen.splash => Icons.nightlight_round,
-    TVOYScreen.welcome => Icons.waving_hand_outlined,
-    TVOYScreen.ageAndTerms => Icons.verified_user_outlined,
-    TVOYScreen.profileSetup => Icons.person_outline,
-    TVOYScreen.practice => Icons.auto_awesome_outlined,
-    TVOYScreen.home => Icons.home_outlined,
-    TVOYScreen.write => Icons.edit_outlined,
-    TVOYScreen.sending => Icons.flight_takeoff_outlined,
-    TVOYScreen.arrival => Icons.mark_email_unread_outlined,
-    TVOYScreen.letters => Icons.mail_outline,
-    TVOYScreen.chat => Icons.chat_bubble_outline,
-    TVOYScreen.report => Icons.shield_outlined,
-    TVOYScreen.ember => Icons.spa_outlined,
-    TVOYScreen.me => Icons.face_outlined,
-    TVOYScreen.settings => Icons.tune_rounded,
-    TVOYScreen.styleGuide => Icons.palette_outlined,
-  };
+  void _grantBonusLetter() {
+    setState(() => _bonusLetters++);
+  }
+
+  void _setHandle(String handle) {
+    setState(() => _handle = handle);
+  }
 
   @override
   Widget build(BuildContext context) {
     final isRoot = _screen.isRoot;
+    final reducedMotion = MediaQuery.of(context).disableAnimations;
     return Scaffold(
-      appBar: AppBar(
-        leading: isRoot
-            ? null
-            : IconButton(
-                tooltip: 'Back',
-                onPressed: _goBack,
-                icon: const Icon(Icons.arrow_back_rounded),
-              ),
-        title: Row(
-          children: [
-            const TVOYLogoMark(concept: LogoConcept.firefly, size: 30),
-            const SizedBox(width: 10),
-            Flexible(
-              child: Text(
-                _screen.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          PopupMenuButton<PreviewMode>(
-            tooltip: 'Preview screen state',
-            icon: const Icon(Icons.tune_rounded),
-            onSelected: (mode) => setState(() => _previewMode = mode),
-            itemBuilder: (context) => PreviewMode.values
-                .map(
-                  (mode) => PopupMenuItem(
-                    value: mode,
-                    child: Row(
-                      children: [
-                        Icon(
-                          mode == _previewMode
-                              ? Icons.radio_button_checked
-                              : Icons.radio_button_unchecked,
-                          size: 18,
-                          color: TVOYColors.gold,
-                        ),
-                        const SizedBox(width: 10),
-                        Text('${mode.label} state'),
-                      ],
+      appBar: _screen == TVOYScreen.splash
+          ? null
+          : AppBar(
+              leading: isRoot
+                  ? null
+                  : IconButton(
+                      tooltip: 'Back',
+                      onPressed: _goBack,
+                      icon: const Icon(Icons.arrow_back_rounded),
+                    ),
+              title: Row(
+                children: [
+                  const TVOYLogoMark(concept: LogoConcept.firefly, size: 30),
+                  const SizedBox(width: 10),
+                  Flexible(
+                    child: Text(
+                      _screen.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                )
-                .toList(),
-          ),
-          IconButton(
-            tooltip: 'Browse prototype screens',
-            onPressed: _openScreenMenu,
-            icon: const Icon(Icons.grid_view_rounded),
-          ),
-        ],
-      ),
+                ],
+              ),
+            ),
       body: NightBackdrop(
         child: SafeArea(
-          top: false,
+          top: _screen == TVOYScreen.splash,
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 560),
               child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 220),
+                duration: reducedMotion
+                    ? Duration.zero
+                    : const Duration(milliseconds: 280),
                 switchInCurve: Curves.easeOut,
                 switchOutCurve: Curves.easeIn,
-                child: _previewMode == PreviewMode.sample
-                    ? PrototypeScreen(
-                        key: ValueKey('screen-${_screen.name}'),
-                        screen: _screen,
-                        onNavigate: _navigate,
-                      )
-                    : StatePreview(
-                        key: ValueKey(
-                          'state-${_previewMode.name}-${_screen.name}',
-                        ),
-                        mode: _previewMode,
-                        screenName: _screen.title.toLowerCase(),
-                        onRetry: () =>
-                            setState(() => _previewMode = PreviewMode.sample),
-                      ),
+                child: PrototypeScreen(
+                  key: ValueKey('screen-${_screen.name}'),
+                  screen: _screen,
+                  onNavigate: _navigate,
+                  freeLettersRemaining: _dailySendLimit - _freeLettersUsed,
+                  bonusLetters: _bonusLetters,
+                  handle: _handle,
+                  onSend: _sendLetter,
+                  onGrantBonusLetter: _grantBonusLetter,
+                  onHandleSelected: _setHandle,
+                ),
               ),
             ),
           ),
@@ -245,7 +156,7 @@ class _PrototypeShellState extends State<PrototypeShell> {
                 ),
                 NavigationDestination(
                   icon: Icon(Icons.mail_outline_rounded),
-                  selectedIcon: Icon(Icons.mark_email_read_rounded),
+                  selectedIcon: Icon(Icons.mail_rounded),
                   label: 'Letters',
                 ),
                 NavigationDestination(

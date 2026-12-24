@@ -12,21 +12,60 @@ typedef ScreenNavigation = void Function(TVOYScreen screen);
 const _sampleIncomingLetters = [
   (sender: 'Mira', preview: 'A small kindness stayed with me today.'),
   (
-    sender: 'DuskReader',
+    sender: 'PineEcho',
     preview: 'Do you ever feel more hopeful after a late walk?',
   ),
   (sender: 'River', preview: 'The rain made the whole city feel softer.'),
 ];
 
+final _emailPattern = RegExp(
+  r'\b[\w.!#$%&’*+/=?^_`{|}~-]+@[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?(?:\.[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?)+\b',
+  caseSensitive: false,
+);
+final _contactUrlPattern = RegExp(
+  r'\b(?:https?://|www\.)?\S*(?:instagram\.com|t\.me|wa\.me|snapchat\.com|discord\.gg|discord\.com/invite)\S*',
+  caseSensitive: false,
+);
+final _socialHandlePattern = RegExp(
+  r'\b(?:instagram|telegram|whatsapp|snapchat|discord|tiktok)\s*(?:id|username|handle)?\s*[:=@]\s*@?[\w.-]{3,}\b|(?<![\w.+-])@[A-Za-z0-9_.]{4,}',
+  caseSensitive: false,
+);
+final _phonePattern = RegExp(r'(?<!\w)\+?\d[\d\s().-]{7,}\d(?!\w)');
+
+bool _containsContactDetails(String text) {
+  if (_emailPattern.hasMatch(text) ||
+      _contactUrlPattern.hasMatch(text) ||
+      _socialHandlePattern.hasMatch(text)) {
+    return true;
+  }
+
+  return _phonePattern.allMatches(text).any((match) {
+    final digits = match.group(0)!.replaceAll(RegExp(r'\D'), '').length;
+    return digits >= 8 && digits <= 15;
+  });
+}
+
 class PrototypeScreen extends StatelessWidget {
   const PrototypeScreen({
     required this.screen,
     required this.onNavigate,
+    required this.freeLettersRemaining,
+    required this.bonusLetters,
+    required this.handle,
+    required this.onSend,
+    required this.onGrantBonusLetter,
+    required this.onHandleSelected,
     super.key,
   });
 
   final TVOYScreen screen;
   final ScreenNavigation onNavigate;
+  final int freeLettersRemaining;
+  final int bonusLetters;
+  final String handle;
+  final VoidCallback onSend;
+  final VoidCallback onGrantBonusLetter;
+  final ValueChanged<String> onHandleSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -39,16 +78,24 @@ class PrototypeScreen extends StatelessWidget {
       ),
       TVOYScreen.ageAndTerms => AgeAndTermsScreen(
         onContinue: () => onNavigate(TVOYScreen.profileSetup),
+        onOpenPolicies: () => onNavigate(TVOYScreen.policies),
       ),
       TVOYScreen.profileSetup => ProfileSetupScreen(
+        initialHandle: handle,
+        onHandleSelected: onHandleSelected,
         onContinue: () => onNavigate(TVOYScreen.practice),
       ),
+      TVOYScreen.preferences => MatchingPreferencesScreen(),
       TVOYScreen.practice => PracticeScreen(
         onContinue: () => onNavigate(TVOYScreen.home),
       ),
       TVOYScreen.home => HomeScreen(onNavigate: onNavigate),
       TVOYScreen.write => WriteScreen(
-        onSend: () => onNavigate(TVOYScreen.sending),
+        freeLettersRemaining: freeLettersRemaining,
+        bonusLetters: bonusLetters,
+        onSend: onSend,
+        onGrantBonusLetter: onGrantBonusLetter,
+        onOpenPlus: () => onNavigate(TVOYScreen.plus),
       ),
       TVOYScreen.sending => SendingScreen(
         onContinue: () => onNavigate(TVOYScreen.arrival),
@@ -62,8 +109,10 @@ class PrototypeScreen extends StatelessWidget {
         onDone: () => onNavigate(TVOYScreen.chat),
       ),
       TVOYScreen.ember => EmberScreen(onNavigate: onNavigate),
-      TVOYScreen.me => MeScreen(onNavigate: onNavigate),
+      TVOYScreen.me => MeScreen(handle: handle, onNavigate: onNavigate),
       TVOYScreen.settings => SettingsScreen(onNavigate: onNavigate),
+      TVOYScreen.policies => PoliciesScreen(),
+      TVOYScreen.plus => PlusScreen(),
       TVOYScreen.styleGuide => StyleGuideScreen(),
     };
   }
@@ -76,32 +125,46 @@ class SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final reduceMotion = !(TVOYMotion.maybeOf(context)?.enabled ?? false);
+    final initialScale = reduceMotion ? 1.0 : 0.86;
     return ScreenColumn(
-      padding: const EdgeInsets.fromLTRB(24, 44, 24, 32),
+      padding: const EdgeInsets.fromLTRB(24, 14, 24, 32),
       children: [
-        const SizedBox(height: 42),
-        const Center(
-          child: TVOYLogoMark(
-            concept: LogoConcept.firefly,
-            size: 138,
-            animated: true,
+        const SizedBox(height: 18),
+        ForestScene(
+          height: 300,
+          child: Center(
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(begin: initialScale, end: 1),
+              duration: reduceMotion
+                  ? Duration.zero
+                  : const Duration(milliseconds: 950),
+              curve: Curves.easeOutCubic,
+              builder: (context, scale, child) =>
+                  Transform.scale(scale: scale, child: child),
+              child: const TVOYLogoMark(
+                concept: LogoConcept.firefly,
+                size: 124,
+                animated: true,
+              ),
+            ),
           ),
         ),
-        const SizedBox(height: 20),
-        const Center(child: TVOYWordmark(markSize: 1, fontSize: 33)),
-        const SizedBox(height: 12),
+        const SizedBox(height: 4),
+        const Center(child: TVOYWordmark(markSize: 0, fontSize: 35)),
+        const SizedBox(height: 10),
         Text(
-          'Yours, from somewhere in the night.',
+          'A quiet place to send a small truth.',
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodyMedium,
         ),
-        const SizedBox(height: 48),
+        const SizedBox(height: 16),
         const PreviewNotice(),
-        const SizedBox(height: 24),
+        const SizedBox(height: 18),
         FilledButton.icon(
           onPressed: onContinue,
           icon: const Icon(Icons.nightlight_round),
-          label: const Text('Step into the night'),
+          label: const Text('Enter the night'),
         ),
       ],
     );
@@ -120,9 +183,9 @@ class WelcomeScreen extends StatelessWidget {
         const PreviewNotice(),
         const PageHeading(
           eyebrow: 'A softer kind of hello',
-          title: 'Somewhere, someone may write back.',
+          title: 'Write a letter. Leave room for a reply.',
           subtitle:
-              'Send a thought into the night. If they answer, a private conversation can begin.',
+              'A private conversation begins only when both people choose.',
         ),
         const GlassCard(
           child: Column(
@@ -138,13 +201,13 @@ class WelcomeScreen extends StatelessWidget {
                 icon: Icons.shield_moon_outlined,
                 title: 'Your comfort comes first',
                 subtitle:
-                    'Controls, block, and report are part of the experience.',
+                    'Safety tools are planned; they are not connected here.',
               ),
               SizedBox(height: 20),
               IconCaption(
                 icon: Icons.favorite_border_rounded,
-                title: 'Friends or something more',
-                subtitle: 'Choose the kind of connection you want to meet.',
+                title: 'Friendship or romance',
+                subtitle: 'Choose a mode that feels right to you.',
               ),
             ],
           ),
@@ -152,12 +215,12 @@ class WelcomeScreen extends StatelessWidget {
         const SizedBox(height: 24),
         FilledButton.icon(
           onPressed: onContinue,
-          icon: const Icon(Icons.account_circle_outlined),
-          label: const Text('Continue with Google'),
+          icon: const Icon(Icons.auto_awesome_outlined),
+          label: const Text('See how it works'),
         ),
         const SizedBox(height: 12),
         Text(
-          'One sign-in. No public profile. Adults 18+.',
+          'No account or permission is needed for this preview.',
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodySmall,
         ),
@@ -167,79 +230,89 @@ class WelcomeScreen extends StatelessWidget {
 }
 
 class AgeAndTermsScreen extends StatefulWidget {
-  const AgeAndTermsScreen({required this.onContinue, super.key});
+  const AgeAndTermsScreen({
+    required this.onContinue,
+    required this.onOpenPolicies,
+    super.key,
+  });
 
   final VoidCallback onContinue;
+  final VoidCallback onOpenPolicies;
 
   @override
   State<AgeAndTermsScreen> createState() => _AgeAndTermsScreenState();
 }
 
 class _AgeAndTermsScreenState extends State<AgeAndTermsScreen> {
-  DateTime? _birthDate;
-  bool _accepted = false;
+  bool _adultConfirmed = false;
+  bool _acceptedPolicies = false;
 
   @override
   Widget build(BuildContext context) {
-    final birthDateLabel = _birthDate == null
-        ? 'Choose your date of birth'
-        : '${_birthDate!.day.toString().padLeft(2, '0')} / ${_birthDate!.month.toString().padLeft(2, '0')} / ${_birthDate!.year}';
-
     return ScreenColumn(
       children: [
         const PreviewNotice(),
         const PageHeading(
           eyebrow: 'Before the first letter',
           title: 'A space for adults.',
-          subtitle:
-              'We check your date of birth for eligibility, then keep only an adult flag and broad age band.',
+          subtitle: 'TVOY is intended for adults aged 18 and over.',
         ),
-        OutlinedButton.icon(
-          onPressed: () async {
-            final selected = await showDatePicker(
-              context: context,
-              initialDate: DateTime(2000),
-              firstDate: DateTime(1920),
-              lastDate: DateTime.now(),
-              helpText: 'Select your date of birth',
-              builder: (context, child) => Theme(
-                data: Theme.of(context).copyWith(
-                  colorScheme: Theme.of(context).colorScheme.copyWith(
-                    primary: TVOYColors.gold,
-                    onPrimary: TVOYColors.night,
-                  ),
-                ),
-                child: child!,
-              ),
-            );
-            if (selected != null) setState(() => _birthDate = selected);
-          },
-          icon: const Icon(Icons.calendar_month_outlined),
-          label: Text(birthDateLabel),
-        ),
-        const SizedBox(height: 18),
         GlassCard(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-          child: CheckboxListTile(
-            value: _accepted,
-            onChanged: (value) => setState(() => _accepted = value ?? false),
-            activeColor: TVOYColors.gold,
-            checkColor: TVOYColors.night,
-            contentPadding: EdgeInsets.zero,
-            title: const Text('I am 18 or older'),
-            subtitle: const Text('I agree to the Terms and Privacy Policy.'),
-            controlAffinity: ListTileControlAffinity.leading,
+          child: Column(
+            children: [
+              Material(
+                color: Colors.transparent,
+                child: CheckboxListTile(
+                  value: _adultConfirmed,
+                  onChanged: (value) =>
+                      setState(() => _adultConfirmed = value ?? false),
+                  activeColor: TVOYColors.gold,
+                  checkColor: TVOYColors.night,
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('I am 18 or older'),
+                  subtitle: const Text(
+                    'Self-confirmation only; age verification is not connected.',
+                  ),
+                  controlAffinity: ListTileControlAffinity.leading,
+                ),
+              ),
+              Material(
+                color: Colors.transparent,
+                child: CheckboxListTile(
+                  value: _acceptedPolicies,
+                  onChanged: (value) =>
+                      setState(() => _acceptedPolicies = value ?? false),
+                  activeColor: TVOYColors.gold,
+                  checkColor: TVOYColors.night,
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text(
+                    'I accept the preview rules and privacy note',
+                  ),
+                  controlAffinity: ListTileControlAffinity.leading,
+                ),
+              ),
+            ],
+          ),
+        ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(
+            onPressed: widget.onOpenPolicies,
+            child: const Text('Read terms, privacy, and safety notes'),
           ),
         ),
         const SizedBox(height: 12),
         const GlassCard(
           child: Text(
-            'Be kind. Do not share contact details or ask for money. You can block or report someone at any time.',
+            'Keep it kind. No contact details, pressure, or money requests. Block or report when you need to.',
           ),
         ),
         const SizedBox(height: 22),
         FilledButton(
-          onPressed: _accepted ? widget.onContinue : null,
+          onPressed: _adultConfirmed && _acceptedPolicies
+              ? widget.onContinue
+              : null,
           child: const Text('Continue'),
         ),
       ],
@@ -248,8 +321,15 @@ class _AgeAndTermsScreenState extends State<AgeAndTermsScreen> {
 }
 
 class ProfileSetupScreen extends StatefulWidget {
-  const ProfileSetupScreen({required this.onContinue, super.key});
+  const ProfileSetupScreen({
+    required this.initialHandle,
+    required this.onHandleSelected,
+    required this.onContinue,
+    super.key,
+  });
 
+  final String initialHandle;
+  final ValueChanged<String> onHandleSelected;
   final VoidCallback onContinue;
 
   @override
@@ -258,12 +338,19 @@ class ProfileSetupScreen extends StatefulWidget {
 
 class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   String _gender = 'Prefer not to say';
-  String _targetAge = 'Any age';
+  String _targetAge = 'Any adult age';
   String _targetGender = 'Any gender';
   String _mode = 'Friends';
-  int _nickname = 0;
+  late int _nickname;
 
-  static const _nicknames = ['QuietComet', 'DuskReader', 'SilverGlow'];
+  static const _nicknames = ['Fernlight', 'PineEcho', 'QuietComet'];
+
+  @override
+  void initState() {
+    super.initState();
+    _nickname = _nicknames.indexOf(widget.initialHandle);
+    if (_nickname < 0) _nickname = 0;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -272,9 +359,9 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
         const PreviewNotice(),
         const PageHeading(
           eyebrow: 'A few gentle choices',
-          title: 'Make this yours.',
+          title: 'Choose your kind of hello.',
           subtitle:
-              'These controls shape who can find you. You can change them later.',
+              'Set who may write to you. No preference is widened without your say.',
         ),
         const SectionLabel('Your gender'),
         _ChoiceWrap(
@@ -286,20 +373,20 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
         const SectionLabel('Who can send letters to you?'),
         const SectionLabel('Age'),
         _ChoiceWrap(
-          choices: const ['Similar age', 'Any age'],
+          choices: const ['Same age group', 'Any adult age'],
           selected: _targetAge,
           onSelected: (value) => setState(() => _targetAge = value),
         ),
         const SizedBox(height: 14),
         const SectionLabel('Gender'),
         _ChoiceWrap(
-          choices: const ['Similar gender', 'Different gender', 'Any gender'],
+          choices: const ['Same gender', 'Any gender'],
           selected: _targetGender,
           onSelected: (value) => setState(() => _targetGender = value),
         ),
         const SizedBox(height: 8),
         Text(
-          'Your verified adult age band and these preferences guide incoming matches.',
+          'Broad age groups only. Your exact birth date is not collected here.',
           style: Theme.of(context).textTheme.bodySmall,
         ),
         const SizedBox(height: 20),
@@ -334,6 +421,11 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
             onTap: () => setState(() => _mode = item.$1),
           ),
         ),
+        const SizedBox(height: 4),
+        Text(
+          'A mode shares your intention. It never promises a match.',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
         const SizedBox(height: 20),
         GlassCard(
           child: Row(
@@ -347,8 +439,13 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                 ),
               ),
               IconButton(
-                tooltip: 'Choose another nickname',
-                onPressed: () => setState(() => _nickname++),
+                tooltip: 'Choose a different handle',
+                onPressed: () {
+                  setState(
+                    () => _nickname = (_nickname + 1) % _nicknames.length,
+                  );
+                  widget.onHandleSelected(_nicknames[_nickname]);
+                },
                 icon: const Icon(Icons.refresh_rounded),
               ),
             ],
@@ -357,7 +454,54 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
         const SizedBox(height: 20),
         FilledButton(
           onPressed: widget.onContinue,
-          child: const Text('Continue'),
+          child: const Text('Continue with this name'),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'Choose your handle before account creation. Handles are original, not character names.',
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ],
+    );
+  }
+}
+
+class MatchingPreferencesScreen extends StatefulWidget {
+  const MatchingPreferencesScreen({super.key});
+
+  @override
+  State<MatchingPreferencesScreen> createState() =>
+      _MatchingPreferencesScreenState();
+}
+
+class _MatchingPreferencesScreenState extends State<MatchingPreferencesScreen> {
+  String _age = 'Any adult age';
+  String _gender = 'Any gender';
+
+  @override
+  Widget build(BuildContext context) {
+    return ScreenColumn(
+      children: [
+        const PreviewNotice(),
+        const PageHeading(
+          eyebrow: 'Your boundaries, first',
+          title: 'Who may write to you?',
+          subtitle:
+              'Preferences are not relaxed in the background. These choices are not saved in this preview.',
+        ),
+        const SectionLabel('Age'),
+        _ChoiceWrap(
+          choices: const ['Same age group', 'Any adult age'],
+          selected: _age,
+          onSelected: (value) => setState(() => _age = value),
+        ),
+        const SizedBox(height: 22),
+        const SectionLabel('Gender'),
+        _ChoiceWrap(
+          choices: const ['Same gender', 'Any gender'],
+          selected: _gender,
+          onSelected: (value) => setState(() => _gender = value),
         ),
       ],
     );
@@ -505,36 +649,6 @@ class HomeScreen extends StatelessWidget {
           textAlign: TextAlign.center,
           style: TextStyle(color: TVOYColors.muted, fontSize: 12),
         ),
-        const SizedBox(height: 22),
-        Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: () => onNavigate(TVOYScreen.ember),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-              decoration: BoxDecoration(
-                border: Border(
-                  top: BorderSide(
-                    color: TVOYColors.paper.withValues(alpha: 0.12),
-                  ),
-                ),
-              ),
-              child: const Row(
-                children: [
-                  Icon(Icons.air_rounded, color: TVOYColors.gold, size: 20),
-                  SizedBox(width: 11),
-                  Expanded(
-                    child: Text(
-                      'Need a moment?',
-                      style: TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                  Icon(Icons.arrow_forward_ios_rounded, size: 14),
-                ],
-              ),
-            ),
-          ),
-        ),
       ],
     );
   }
@@ -619,9 +733,20 @@ class _IncomingLetterFirefly extends StatelessWidget {
 }
 
 class WriteScreen extends StatefulWidget {
-  const WriteScreen({required this.onSend, super.key});
+  const WriteScreen({
+    required this.freeLettersRemaining,
+    required this.bonusLetters,
+    required this.onSend,
+    required this.onGrantBonusLetter,
+    required this.onOpenPlus,
+    super.key,
+  });
 
+  final int freeLettersRemaining;
+  final int bonusLetters;
   final VoidCallback onSend;
+  final VoidCallback onGrantBonusLetter;
+  final VoidCallback onOpenPlus;
 
   @override
   State<WriteScreen> createState() => _WriteScreenState();
@@ -630,11 +755,11 @@ class WriteScreen extends StatefulWidget {
 class _WriteScreenState extends State<WriteScreen> {
   final _controller = TextEditingController();
   String _mood = 'Warm';
-  String _ageRange = 'Any age';
+  String _ageRange = 'Any adult age';
   String _genderRange = 'Any gender';
-  bool _broadenIfNoMatch = true;
-  bool _easyRead = false;
   bool _showPrompt = true;
+
+  bool get _hasContactDetails => _containsContactDetails(_controller.text);
 
   @override
   void dispose() {
@@ -649,9 +774,8 @@ class _WriteScreenState extends State<WriteScreen> {
         const PreviewNotice(),
         const PageHeading(
           eyebrow: 'To: someone, somewhere',
-          title: 'What is on your mind?',
-          subtitle:
-              'A small honest thought is enough. Your letter can be up to 500 characters.',
+          title: 'What would you like to share?',
+          subtitle: 'A small, honest thought is enough. Up to 500 characters.',
         ),
         if (_showPrompt) ...[
           GlassCard(
@@ -689,7 +813,7 @@ class _WriteScreenState extends State<WriteScreen> {
                 onChanged: (_) => setState(() {}),
                 style: TextStyle(
                   color: TVOYColors.ink,
-                  fontFamily: _easyRead ? null : 'serif',
+                  fontFamily: 'serif',
                   fontSize: 18,
                   height: 1.55,
                 ),
@@ -749,47 +873,116 @@ class _WriteScreenState extends State<WriteScreen> {
         const SectionLabel('Who should receive it?'),
         const SectionLabel('Age'),
         _ChoiceWrap(
-          choices: const ['Similar age', 'Any age'],
+          choices: const ['Same age group', 'Any adult age'],
           selected: _ageRange,
           onSelected: (value) => setState(() => _ageRange = value),
         ),
         const SizedBox(height: 14),
         const SectionLabel('Gender'),
         _ChoiceWrap(
-          choices: const ['Similar gender', 'Different gender', 'Any gender'],
+          choices: const ['Same gender', 'Any gender'],
           selected: _genderRange,
           onSelected: (value) => setState(() => _genderRange = value),
         ),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          value: _broadenIfNoMatch,
-          onChanged: (value) => setState(() => _broadenIfNoMatch = value),
-          title: const Text('Widen the pool if no one fits'),
-          subtitle: const Text(
-            'If no preferred recipient is available, try a wider pool. Their own inbox preferences still apply.',
+        const SizedBox(height: 10),
+        Text(
+          'Your recipient choices stay in place. The preview never widens them automatically.',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+        if (_hasContactDetails) ...[
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: TVOYColors.ember.withValues(alpha: 0.18),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: TVOYColors.ember.withValues(alpha: 0.55),
+              ),
+            ),
+            child: const Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.shield_outlined, color: TVOYColors.sand, size: 20),
+                SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Please remove contact details before continuing. This preview only checks common patterns; it cannot guarantee safety.',
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          value: _easyRead,
-          onChanged: (value) => setState(() => _easyRead = value),
-          title: const Text('Easy-read letter text'),
-          subtitle: const Text('Use the clear UI typeface on paper.'),
-        ),
+        ],
         const SizedBox(height: 12),
         FilledButton.icon(
-          onPressed: _controller.text.trim().isEmpty ? null : widget.onSend,
+          onPressed:
+              _controller.text.trim().isEmpty ||
+                  _hasContactDetails ||
+                  (widget.freeLettersRemaining == 0 && widget.bonusLetters == 0)
+              ? null
+              : widget.onSend,
           icon: const Icon(Icons.local_activity_outlined),
           label: const Text('Send firefly'),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
+        if (widget.freeLettersRemaining > 0)
+          Text(
+            '${widget.freeLettersRemaining} of 5 free letters left today.',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall,
+          )
+        else ...[
+          Text(
+            widget.bonusLetters > 0
+                ? 'Your five free letters are sent. ${widget.bonusLetters} preview bonus available.'
+                : 'Your five free letters are sent for today.',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          if (widget.bonusLetters == 0) ...[
+            const SizedBox(height: 6),
+            TextButton(
+              onPressed: () => _showRewardedAdPreview(context),
+              child: const Text('Preview an optional rewarded ad'),
+            ),
+            TextButton(
+              onPressed: widget.onOpenPlus,
+              child: const Text('See TVOY Plus'),
+            ),
+          ],
+        ],
+        const SizedBox(height: 6),
         Text(
-          'Your words are checked for safety before delivery.',
+          'Daily limit and safety checks are previews. Restarting resets this counter.',
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodySmall,
         ),
       ],
     );
+  }
+
+  Future<void> _showRewardedAdPreview(BuildContext context) async {
+    final grant = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('One more letter?'),
+        content: const Text(
+          'In the finished app, this would be an optional rewarded video. No ad plays in this preview.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Not now'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Grant one preview send'),
+          ),
+        ],
+      ),
+    );
+    if (grant == true) widget.onGrantBonusLetter();
   }
 }
 
@@ -902,7 +1095,7 @@ class ArrivalScreen extends StatelessWidget {
         const SizedBox(height: 20),
         FilledButton.icon(
           onPressed: onOpen,
-          icon: const Icon(Icons.mark_email_read_outlined),
+          icon: const Icon(Icons.chat_bubble_outline_rounded),
           label: const Text('Open sample conversation'),
         ),
       ],
@@ -925,51 +1118,61 @@ class LettersScreen extends StatelessWidget {
           title: 'Letters.',
           subtitle: 'Sample inbox · not live people or messages.',
         ),
-        for (final letter in _sampleIncomingLetters)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: GlassCard(
+        for (final letter in _sampleIncomingLetters) ...[
+          ListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 2),
+            leading: const TVOYLogoMark(
+              concept: LogoConcept.firefly,
+              size: 34,
+              animated: true,
+            ),
+            title: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    letter.sender,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+                const Icon(
+                  Icons.circle,
+                  color: TVOYColors.gold,
+                  size: 9,
+                  semanticLabel: 'Unopened',
+                ),
+                const SizedBox(width: 7),
+                Text(
+                  'New',
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: TVOYColors.gold,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ],
+            ),
+            subtitle: Padding(
+              padding: const EdgeInsets.only(top: 4),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.mark_email_unread_outlined,
-                        color: TVOYColors.gold,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          letter.sender,
-                          style: const TextStyle(fontWeight: FontWeight.w700),
-                        ),
-                      ),
-                      Text(
-                        'UNOPENED',
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: TVOYColors.gold,
-                          letterSpacing: 0.8,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
                   Text(
-                    'Sample sender · not a real person',
-                    style: Theme.of(context).textTheme.bodySmall,
+                    letter.preview,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 13),
-                  Text(letter.preview),
-                  const SizedBox(height: 16),
-                  OutlinedButton(
-                    onPressed: () => onNavigate(TVOYScreen.chat),
-                    child: const Text('Open preview'),
+                  const SizedBox(height: 3),
+                  const Text(
+                    'Sample sender · not a real person',
+                    style: TextStyle(color: TVOYColors.muted, fontSize: 11),
                   ),
                 ],
               ),
             ),
+            isThreeLine: true,
+            onTap: () => onNavigate(TVOYScreen.chat),
           ),
+          Divider(height: 1, color: TVOYColors.paper.withValues(alpha: 0.12)),
+        ],
         const SizedBox(height: 14),
         const GlassCard(
           child: IconCaption(
@@ -1001,7 +1204,6 @@ class ChatScreen extends StatefulWidget {
 
 class _ChatScreenState extends State<ChatScreen> {
   final _controller = TextEditingController();
-  bool _seen = true;
 
   @override
   void dispose() {
@@ -1107,24 +1309,6 @@ class _ChatScreenState extends State<ChatScreen> {
                 text: 'That is a lovely way to put it.',
                 theirs: true,
               ),
-              Align(
-                alignment: Alignment.centerRight,
-                child: Text(
-                  _seen ? 'Seen glow · preview' : 'Seen receipts hidden',
-                  style: const TextStyle(fontSize: 11, color: TVOYColors.muted),
-                ),
-              ),
-              const SizedBox(height: 16),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                dense: true,
-                value: _seen,
-                onChanged: (value) => setState(() => _seen = value),
-                title: const Text(
-                  'Show seen receipts',
-                  style: TextStyle(fontSize: 13),
-                ),
-              ),
             ],
           ),
         ),
@@ -1132,34 +1316,53 @@ class _ChatScreenState extends State<ChatScreen> {
           top: false,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(14, 8, 14, 12),
-            child: Row(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Expanded(
-                  child: TextField(
-                    controller: _controller,
-                    minLines: 1,
-                    maxLines: 4,
-                    decoration: const InputDecoration(
-                      hintText: 'Write a preview message…',
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 12,
-                      ),
+                if (_containsContactDetails(_controller.text))
+                  const Padding(
+                    padding: EdgeInsets.only(bottom: 8),
+                    child: Text(
+                      'Remove contact details before sending. This demo check is limited and not live moderation.',
+                      style: TextStyle(color: TVOYColors.sand, fontSize: 12),
                     ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                IconButton.filled(
-                  tooltip: 'Send preview message',
-                  onPressed: () {
-                    _controller.clear();
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Preview only — messages are not sent.'),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _controller,
+                        minLines: 1,
+                        maxLines: 4,
+                        onChanged: (_) => setState(() {}),
+                        decoration: const InputDecoration(
+                          hintText: 'Write a preview message…',
+                          contentPadding: EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
+                        ),
                       ),
-                    );
-                  },
-                  icon: const Icon(Icons.arrow_upward_rounded),
+                    ),
+                    const SizedBox(width: 8),
+                    IconButton.filled(
+                      tooltip: 'Send preview message',
+                      onPressed: _containsContactDetails(_controller.text)
+                          ? null
+                          : () {
+                              _controller.clear();
+                              setState(() {});
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Preview only — messages are not sent.',
+                                  ),
+                                ),
+                              );
+                            },
+                      icon: const Icon(Icons.arrow_upward_rounded),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -1236,7 +1439,7 @@ class _ReportScreenState extends State<ReportScreen> {
         const PageHeading(
           eyebrow: 'You are in control',
           title: 'Keep the night kind.',
-          subtitle: 'Reports are private. Blocking stops future contact.',
+          subtitle: 'This preview does not submit reports or apply blocks.',
         ),
         RadioGroup<String>(
           groupValue: _reason,
@@ -1269,7 +1472,9 @@ class _ReportScreenState extends State<ReportScreen> {
           value: _block,
           onChanged: (value) => setState(() => _block = value),
           title: const Text('Block this person too'),
-          subtitle: const Text('They will not be matched with you again.'),
+          subtitle: const Text(
+            'Would stop future matching in a connected service.',
+          ),
         ),
         const SizedBox(height: 14),
         FilledButton(
@@ -1373,8 +1578,9 @@ class _EmberScreenState extends State<EmberScreen> {
 }
 
 class MeScreen extends StatelessWidget {
-  const MeScreen({required this.onNavigate, super.key});
+  const MeScreen({required this.handle, required this.onNavigate, super.key});
 
+  final String handle;
   final ScreenNavigation onNavigate;
 
   @override
@@ -1383,9 +1589,9 @@ class MeScreen extends StatelessWidget {
       children: [
         const PreviewNotice(),
         const PageHeading(
-          eyebrow: 'Just for you',
-          title: 'Your night.',
-          subtitle: 'A private place to make TVOY feel comfortable.',
+          eyebrow: 'Your quiet corner',
+          title: 'A name, chosen by you.',
+          subtitle: 'No streak to protect. Return when it feels right.',
         ),
         GlassCard(
           child: Row(
@@ -1397,108 +1603,57 @@ class MeScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Your nickname',
+                      'Your handle',
                       style: Theme.of(context).textTheme.labelSmall,
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      'A name you choose',
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
+                    Text(handle, style: Theme.of(context).textTheme.titleLarge),
                     const SizedBox(height: 3),
                     Text(
-                      'Preview profile · not a real account',
+                      'Sample profile · no account is connected',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],
                 ),
               ),
-              IconButton(
-                tooltip: 'Edit profile preview',
-                onPressed: () => onNavigate(TVOYScreen.profileSetup),
-                icon: const Icon(Icons.edit_outlined),
-              ),
             ],
           ),
         ),
-        const SizedBox(height: 20),
-        const SectionLabel('Firefly streak · design preview'),
-        const GlassCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'A gentle habit, never a debt.',
-                style: TextStyle(fontFamily: 'serif', fontSize: 19),
-              ),
-              SizedBox(height: 15),
-              _StreakThreshold(
-                days: '3 nights',
-                medal: 'Bronze',
-                color: Color(0xFFCD8F63),
-              ),
-              _StreakThreshold(
-                days: '7 nights',
-                medal: 'Silver',
-                color: Color(0xFFC8CCD7),
-              ),
-              _StreakThreshold(
-                days: '30 nights',
-                medal: 'Gold',
-                color: TVOYColors.gold,
-              ),
-              SizedBox(height: 6),
-              Text(
-                'Missing a night never takes anything away.',
-                style: TextStyle(color: TVOYColors.mist, fontSize: 12),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 20),
         ActionTile(
           icon: Icons.tune_rounded,
           title: 'Settings',
-          subtitle: 'Sound, comfort, privacy, and account controls.',
+          subtitle: 'Privacy, matching, and account controls.',
           onTap: () => onNavigate(TVOYScreen.settings),
         ),
-        const SizedBox(height: 12),
         ActionTile(
-          icon: Icons.palette_outlined,
-          title: 'Visual identity',
-          subtitle: 'Compare the three logo directions.',
-          onTap: () => onNavigate(TVOYScreen.styleGuide),
+          icon: Icons.people_outline_rounded,
+          title: 'Who can write to you?',
+          subtitle: 'Choose age and gender preferences.',
+          onTap: () => onNavigate(TVOYScreen.preferences),
         ),
       ],
     );
   }
 }
 
-class _StreakThreshold extends StatelessWidget {
-  const _StreakThreshold({
-    required this.days,
-    required this.medal,
-    required this.color,
-  });
-
-  final String days;
-  final String medal;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Row(
-        children: [
-          Icon(Icons.local_fire_department_outlined, color: color, size: 20),
-          const SizedBox(width: 10),
-          Expanded(child: Text(medal)),
-          Text(days, style: const TextStyle(color: TVOYColors.mist)),
-        ],
-      ),
-    );
-  }
+void _showSettingsInfo(
+  BuildContext context, {
+  required String title,
+  required String message,
+}) {
+  showDialog<void>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(title),
+      content: Text(message),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Close'),
+        ),
+      ],
+    ),
+  );
 }
 
 class SettingsScreen extends StatelessWidget {
@@ -1514,14 +1669,20 @@ class SettingsScreen extends StatelessWidget {
         const PageHeading(
           eyebrow: 'Your space, your pace',
           title: 'Settings.',
-          subtitle: 'These controls are visual previews and are not saved yet.',
+          subtitle: 'Preview controls only; nothing is saved or connected.',
         ),
         const SectionLabel('Comfort'),
         const _PreviewSetting(
-          icon: Icons.music_note_outlined,
-          title: 'Night sounds',
-          subtitle: 'Soft original audio, when enabled.',
-          value: true,
+          icon: Icons.notifications_none_rounded,
+          title: 'Firefly arrival chime',
+          subtitle: 'No audio plays in this preview.',
+          value: false,
+        ),
+        const _PreviewSetting(
+          icon: Icons.mark_email_unread_outlined,
+          title: 'New-letter alerts',
+          subtitle: 'Notifications are not connected.',
+          value: false,
         ),
         const _PreviewSetting(
           icon: Icons.vibration,
@@ -1535,12 +1696,6 @@ class SettingsScreen extends StatelessWidget {
           subtitle: 'Replace movement with calm fades.',
           value: false,
         ),
-        const _PreviewSetting(
-          icon: Icons.done_all_outlined,
-          title: 'Seen receipts',
-          subtitle: 'Choose whether to show a seen glow.',
-          value: true,
-        ),
         const SizedBox(height: 16),
         const SectionLabel('Who can reach me'),
         const _PreviewSetting(
@@ -1553,9 +1708,9 @@ class SettingsScreen extends StatelessWidget {
           contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.people_outline, color: TVOYColors.gold),
           title: const Text('Who can reach me'),
-          subtitle: const Text('Gender and new-account preferences.'),
+          subtitle: const Text('Age group and gender preferences.'),
           trailing: const Icon(Icons.chevron_right),
-          onTap: () => onNavigate(TVOYScreen.profileSetup),
+          onTap: () => onNavigate(TVOYScreen.preferences),
         ),
         const SizedBox(height: 14),
         const SectionLabel('Account and help'),
@@ -1567,9 +1722,24 @@ class SettingsScreen extends StatelessWidget {
           ),
           title: const Text('TVOY Plus'),
           subtitle: const Text(
-            'Quietly remove ads · price not set in this preview',
+            'Unlimited sends preview · no live purchase or price',
           ),
-          onTap: () {},
+          onTap: () => onNavigate(TVOYScreen.plus),
+        ),
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(
+            Icons.switch_account_outlined,
+            color: TVOYColors.gold,
+          ),
+          title: const Text('Switch Google account'),
+          subtitle: const Text('Google sign-in is not connected.'),
+          onTap: () => _showSettingsInfo(
+            context,
+            title: 'Account switching preview',
+            message:
+                'Google sign-in is not connected, so no account can be switched here.',
+          ),
         ),
         ListTile(
           contentPadding: EdgeInsets.zero,
@@ -1580,12 +1750,124 @@ class SettingsScreen extends StatelessWidget {
         ),
         ListTile(
           contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.delete_outline, color: TVOYColors.sand),
-          title: const Text('Delete account'),
-          subtitle: const Text(
-            'A real deletion flow will be available in the app and on the web.',
+          leading: const Icon(Icons.policy_outlined, color: TVOYColors.gold),
+          title: const Text('Terms, privacy, and safety'),
+          subtitle: const Text('Read the preview and launch requirements.'),
+          onTap: () => onNavigate(TVOYScreen.policies),
+        ),
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.screenshot_monitor, color: TVOYColors.gold),
+          title: const Text('Screenshot protection'),
+          subtitle: const Text('Cannot be guaranteed on every device.'),
+          onTap: () => _showSettingsInfo(
+            context,
+            title: 'A note about screenshots',
+            message:
+                'This preview does not block screenshots. Android can protect many app windows; iOS can detect some capture, but neither offers a universal guarantee.',
           ),
-          onTap: () {},
+        ),
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.delete_outline, color: TVOYColors.ember),
+          title: const Text('Delete account'),
+          subtitle: const Text('No account exists in this preview.'),
+          onTap: () => _showSettingsInfo(
+            context,
+            title: 'Account deletion preview',
+            message:
+                'No account or personal data is stored here, so nothing can be deleted. A release needs an in-app deletion flow and a public web deletion request.',
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class PoliciesScreen extends StatelessWidget {
+  const PoliciesScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ScreenColumn(
+      children: [
+        const PreviewNotice(),
+        const PageHeading(
+          eyebrow: 'Clear words, before anything else',
+          title: 'Terms and privacy.',
+          subtitle: 'This is a product preview, not a legal policy.',
+        ),
+        const SectionLabel('Community'),
+        const Text(
+          'TVOY is planned for adults 18+. Treat people with care. Do not share contact details, solicit money, harass, threaten, or send sexual content without consent. People should be able to report and block others in the app.',
+        ),
+        const SizedBox(height: 18),
+        const SectionLabel('Privacy in this preview'),
+        const Text(
+          'This prototype has no sign-in, server, analytics, advertising SDK, or billing. Sample letters are fictional and labeled. Do not enter personal information.',
+        ),
+        const SizedBox(height: 18),
+        const SectionLabel('Before launch'),
+        const Text(
+          'TVOY still needs published Terms and a privacy policy, accurate store Data Safety disclosures, adult age assurance, server-side moderation and report/block handling, and both in-app and web account deletion.',
+        ),
+        const SizedBox(height: 18),
+        const SectionLabel('Choices and limits'),
+        const Text(
+          'Any rewarded video must be opt-in. Subscription price, renewal period, cancellation, and restore details must be clear before purchase. Screenshot blocking cannot be promised on every device.',
+        ),
+        const SizedBox(height: 18),
+        const GlassCard(
+          child: Text(
+            'No hidden bots. Any automated practice conversation must be clearly labeled. No unrestricted adult mode is included in this Play Store prototype.',
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class PlusScreen extends StatelessWidget {
+  const PlusScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ScreenColumn(
+      children: [
+        const PreviewNotice(),
+        const PageHeading(
+          eyebrow: 'Optional, never urgent',
+          title: 'More room to write.',
+          subtitle:
+              'A subscription concept only. There is no price, purchase, or renewal in this preview.',
+        ),
+        const SectionLabel('The free experience'),
+        const Text(
+          'Five letters each day. Read and receive freely, with conversation outside the sending limit. After the daily limit, an optional rewarded video could add one more letter.',
+        ),
+        const SizedBox(height: 22),
+        const SectionLabel('TVOY Plus · planned'),
+        const GlassCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Unlimited letter sends',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+              SizedBox(height: 10),
+              Text('No ads. Safety checks still apply.'),
+              SizedBox(height: 10),
+              Text(
+                'Price, billing period, renewal, cancellation, and restore options must be shown before a real purchase.',
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 18),
+        const FilledButton(
+          onPressed: null,
+          child: Text('Purchases are not connected'),
         ),
       ],
     );

@@ -3,6 +3,7 @@ enum TVOYScreen {
   welcome,
   ageAndTerms,
   profileSetup,
+  preferences,
   practice,
   home,
   write,
@@ -14,6 +15,8 @@ enum TVOYScreen {
   ember,
   me,
   settings,
+  policies,
+  plus,
   styleGuide,
 }
 
@@ -23,6 +26,7 @@ extension TVOYScreenInfo on TVOYScreen {
     TVOYScreen.welcome => 'Welcome to TVOY',
     TVOYScreen.ageAndTerms => 'A space for adults',
     TVOYScreen.profileSetup => 'Make this yours',
+    TVOYScreen.preferences => 'Your matching preferences',
     TVOYScreen.practice => 'A note from a firefly',
     TVOYScreen.home => 'Home',
     TVOYScreen.write => 'Write a letter',
@@ -34,6 +38,8 @@ extension TVOYScreenInfo on TVOYScreen {
     TVOYScreen.ember => 'Take a little pause',
     TVOYScreen.me => 'Your night',
     TVOYScreen.settings => 'Settings',
+    TVOYScreen.policies => 'Terms and privacy',
+    TVOYScreen.plus => 'TVOY Plus',
     TVOYScreen.styleGuide => 'TVOY identity',
   };
 

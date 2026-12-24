@@ -30,11 +30,17 @@ Use the firefly glow sparingly for the primary action and focal light. Keep most
 
 ## Match and inbox preferences
 
-- Offer `Similar age` or `Any age`, using only a broad verified adult age band rather than exposing a birth date.
-- Offer `Similar gender`, `Different gender`, or `Any gender`; use inclusive grouping rather than implying gender is always binary.
-- A letter may widen its sender-selected pool when the preferred pool is quiet, but only when that option is enabled. Never bypass the recipient's own inbox preferences or safety/eligibility rules.
-- Base widening on eligible recipient availability, not total downloads; install counts do not guarantee that someone is online or open to a letter.
+- Offer `Same age group` or `Any adult age`, using broad age groups rather than exposing a birth date.
+- Offer `Same gender` or `Any gender`; identity choices stay inclusive, and the recipient's preferences are respected.
+- Never expose pool widening as a user-facing control or bypass recipient preferences. Any future matching fallback must remain a product-side decision, respect eligibility and safety rules, and be disclosed accurately.
 - Keep all people and messages in this prototype explicitly labeled as samples. Matching controls are previews until a real matching service exists.
+
+## Prototype boundaries
+
+- The first-run path introduces the forest-and-firefly identity, confirms adult-only intent, and explains that matching and messages are previews.
+- Free sends, optional rewarded-ad credit, account actions, Plus, safety actions, and policy copy are local demonstrations, not connected services.
+- Do not suggest that TVOY guarantees a partner, relieves distress, or contains live people when it does not.
+- Keep notification sounds, account deletion, moderation, payments, and screenshot protections out of claims until implemented and tested on their target platforms.
 
 ## Reference boundary
 

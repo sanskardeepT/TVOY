@@ -12,10 +12,17 @@
 - Reviewed all six public Letterfly Play Store screenshots for broad visual and interaction patterns only; no code, assets, or exact screens were copied.
 - Added selectable age and gender preferences, optional sender-pool widening, and one animated, named firefly for each sample unopened letter. These are prototype interactions; matching and inbox data are not backed by a service.
 - Installed the project-scoped Anti-Slop Design skill at `.agents/skills/anti-slop-design` from the reviewed `v4.1.0` tag and installed the Impeccable VS Code extension `4.2.2`. The current VS Code window may need a reload before using the extension.
-- `dart format lib test`, `flutter analyze`, and `flutter test` pass; all seven widget tests pass.
+- Replaced the debug-oriented start with a cinematic forest/firefly splash and a first-run welcome path.
+- Added an adult self-confirmation and preview-rules gate; it is not age verification or a legal consent service.
+- Added optional same-age-group/any-adult-age and same-gender/any-gender preferences. No preference is automatically widened.
+- Added a clearly disclosed automated practice exchange, sample inbox letters with one named firefly per unopened letter, and sample letter-arrival flow.
+- Added local previews for the five-free-letter limit, optional rewarded-ad credit, account actions, policies, safety, and Plus. These are not connected to production services.
+- Added local contact-detail warnings in composition; they are best-effort and are not comprehensive moderation.
+- `dart format lib test`, `flutter analyze`, and `flutter test` pass; all 10 widget tests pass.
+- Browser-smoke-tested the complete first-run and sample-letter flow; recorded `tvoy-first-run-demo.webm` and its Playwright script in the session folder.
 
 ## Doing
-- Phase 1: original TVOY visual direction and screen prototypes. The home direction now uses a deep woodland palette, an atmospheric forest scene, a firefly mark, and one primary action. Screen approval is pending.
+- Waiting for owner review of the current prototype. The first-run and sample-letter flow is validated, but the product screens and visual direction are not yet owner-approved.
 
 ## Blocked
 - Firebase projects, billing setup, and Android device testing require owner access.
@@ -32,4 +39,4 @@
 - Defer Phase 0 owner-dependent Firebase and device setup; continue with Phase 1 while keeping those prerequisites visible.
 
 ## Next step
-- Get owner feedback on the latest Phase 1 preview; build real persistence and recipient matching only after the required service and safety decisions are made. Return to Phase 0 Firebase and device acceptance after owner-dependent setup is available.
+- Get owner feedback on this first-run prototype. Before release, replace the local previews with backend-backed matching, messaging, moderation, account deletion, subscriptions, ads, and age assurance; complete legal/privacy review, Play Console disclosures, and device testing. Do not present sample users or messages as real.

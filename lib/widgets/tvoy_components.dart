@@ -4,18 +4,6 @@ import 'package:flutter/material.dart';
 
 import '../theme/tvoy_theme.dart';
 
-enum PreviewMode { sample, loading, empty, error, offline }
-
-extension PreviewModeLabel on PreviewMode {
-  String get label => switch (this) {
-    PreviewMode.sample => 'Sample',
-    PreviewMode.loading => 'Loading',
-    PreviewMode.empty => 'Empty',
-    PreviewMode.error => 'Error',
-    PreviewMode.offline => 'Offline',
-  };
-}
-
 class NightBackdrop extends StatefulWidget {
   const NightBackdrop({required this.child, super.key});
 
@@ -703,93 +691,6 @@ class ActionTile extends StatelessWidget {
         child: GlassCard(
           padding: const EdgeInsets.all(16),
           child: IconCaption(icon: icon, title: title, subtitle: subtitle),
-        ),
-      ),
-    );
-  }
-}
-
-class StatePreview extends StatelessWidget {
-  const StatePreview({
-    required this.mode,
-    required this.screenName,
-    required this.onRetry,
-    super.key,
-  });
-
-  final PreviewMode mode;
-  final String screenName;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final (icon, title, message, button) = switch (mode) {
-      PreviewMode.sample => (
-        Icons.auto_awesome_outlined,
-        'Preview mode',
-        'This screen uses clearly labeled sample content.',
-        'Show sample',
-      ),
-      PreviewMode.loading => (
-        Icons.hourglass_top_rounded,
-        'Fireflies are on their way',
-        'Loading $screenName…',
-        'Show sample',
-      ),
-      PreviewMode.empty => (
-        Icons.nights_stay_outlined,
-        'No letters yet',
-        'The night is patient. This space will fill when something is ready.',
-        'Show sample',
-      ),
-      PreviewMode.error => (
-        Icons.cloud_off_outlined,
-        'That firefly got lost',
-        'Something went wrong while opening $screenName. Try again in a moment.',
-        'Try again',
-      ),
-      PreviewMode.offline => (
-        Icons.air_outlined,
-        'The wind stopped',
-        'Check your connection, then try again. Your draft stays on this device.',
-        'Try again',
-      ),
-    };
-
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 390),
-          child: GlassCard(
-            padding: const EdgeInsets.fromLTRB(24, 30, 24, 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (mode == PreviewMode.loading)
-                  const SizedBox(
-                    width: 48,
-                    height: 48,
-                    child: CircularProgressIndicator(
-                      color: TVOYColors.gold,
-                      strokeWidth: 2.5,
-                    ),
-                  )
-                else
-                  Icon(icon, color: TVOYColors.gold, size: 42),
-                const SizedBox(height: 18),
-                Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                const SizedBox(height: 9),
-                Text(message, textAlign: TextAlign.center),
-                const SizedBox(height: 22),
-                FilledButton(onPressed: onRetry, child: Text(button)),
-              ],
-            ),
-          ),
         ),
       ),
     );
